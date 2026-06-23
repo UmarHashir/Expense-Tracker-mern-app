@@ -81,7 +81,17 @@ const Dashboard = () => {
     }, []);
 
     return (
-        <div className="flex min-h-screen bg-gray-100 dark:bg-gray-950 transition-colors duration-300">
+        <div
+  className="
+  flex
+  h-screen
+  overflow-hidden
+  bg-gray-100
+  dark:bg-gray-950
+  transition-colors
+  duration-300
+"
+>
 
             {/* Sidebar */}
             <Sidebar
@@ -90,7 +100,13 @@ const Dashboard = () => {
             />
 
             {/* MAIN */}
-            <div className="flex-1 min-w-0">
+            <div
+  className="
+  flex-1
+  md:ml-64
+  overflow-y-auto
+"
+>
 
                 {/* Navbar */}
                 <Navbar
@@ -99,7 +115,14 @@ const Dashboard = () => {
                     toggleDarkMode={toggleDarkMode}
                 />
 
-                <div className="p-6 space-y-6">
+                <div
+  className="
+  pt-24
+  px-6
+  pb-6
+  space-y-6
+"
+>
 
                     {/* SUMMARY CARDS */}
                     <motion.div

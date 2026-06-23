@@ -50,18 +50,27 @@ const Expenses = () => {
 // }, []);
 
   return (
-    <div className="
-      flex
-      min-h-screen
-      bg-gray-100
-      dark:bg-gray-950
-    ">
+    <div
+  className="
+  flex
+  h-screen
+  overflow-hidden
+  bg-gray-100
+  dark:bg-gray-950
+"
+>
       <Sidebar
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
       />
 
-      <div className="flex-1 min-w-0">
+      <div
+  className="
+  flex-1
+  md:ml-64
+  overflow-y-auto
+"
+>
 
         <Navbar
           setSidebarOpen={setSidebarOpen}
@@ -69,7 +78,13 @@ const Expenses = () => {
           toggleDarkMode={toggleDarkMode}
         />
 
-        <div className="p-6">
+        <div
+  className="
+  pt-24
+  px-6
+  pb-6
+"
+>
 
           <h1
             className="
