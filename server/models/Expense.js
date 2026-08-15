@@ -1,37 +1,39 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const expenseSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    type: {
+      type: String,
+      enum: [
+        "expense",
+        "income",
+      ],
+      default: "expense",
+    },
+
     title: {
       type: String,
-      required: [true, "Title is required"],
-      trim: true,
+      required: true,
     },
 
     amount: {
       type: Number,
-      required: [true, "Amount is required"],
-      min: [0, "Amount cannot be negative"],
+      required: true,
     },
 
     category: {
       type: String,
-      required: [true, "Category is required"],
-      enum: [
-        "Food",
-        "Transport",
-        "Shopping",
-        "Bills",
-        "Entertainment",
-        "Health",
-        "Education",
-        "Other",
-      ],
+      required: true,
     },
 
     description: {
       type: String,
-      trim: true,
       default: "",
     },
 
@@ -39,10 +41,58 @@ const expenseSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+
+    receipt: {
+      public_id: String,
+      url: String,
+    },
+
+    paymentMethod: {
+      type: String,
+      enum: [
+        "Cash",
+        "Card",
+        "Bank",
+        "JazzCash",
+        "EasyPaisa",
+      ],
+      default: "Cash",
+    },
+
+    tags: [
+      String,
+    ],
+
+    notes: {
+      type: String,
+      default: "",
+    },
+
+    recurring: {
+      enabled: {
+        type: Boolean,
+        default: false,
+      },
+
+      frequency: {
+        type: String,
+        enum: [
+          "Daily",
+          "Weekly",
+          "Monthly",
+          "Yearly",
+        ],
+      },
+
+      nextDate: Date,
+    },
   },
   {
     timestamps: true,
   }
 );
 
-module.exports = mongoose.model("Expense", expenseSchema);
+export default mongoose.model(
+  "Expense",
+  expenseSchema
+);

@@ -1,20 +1,21 @@
-const express = require("express");
+import express from "express";
 
-const {
+import {
   createExpense,
   getExpenses,
   getExpense,
   updateExpense,
   deleteExpense,
-  getMonthlySummary
-} = require("../controllers/expenseController");
+  getMonthlySummary,
+} from "../controllers/expenseController.js";
+
+import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-  router.get(
-    "/summary/monthly",
-    getMonthlySummary
-);
+router.use(protect);
+
+router.get("/summary/monthly", getMonthlySummary);
 
 // Create + Get All
 router
@@ -29,4 +30,4 @@ router
   .put(updateExpense)
   .delete(deleteExpense);
 
-module.exports = router;
+export default router;

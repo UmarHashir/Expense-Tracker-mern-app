@@ -1,93 +1,23 @@
-import axios from "axios";
+import API from "./api";
 
-const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-});
+export const getExpenses = () => API.get("/expenses");
 
-API.interceptors.request.use(
-  (config) => {
-    const token =
-      localStorage.getItem("token");
+export const createExpense = (data) =>
+  API.post("/expenses", data);
 
-    if (token) {
-      config.headers.Authorization =
-        `Bearer ${token}`;
-    }
+export const updateExpense = (id, data) =>
+  API.put(`/expenses/${id}`, data);
 
-    return config;
-  },
-  (error) =>
-    Promise.reject(error)
-);
+export const deleteExpense = (id) =>
+  API.delete(`/expenses/${id}`);
 
-API.interceptors.response.use(
-  (response) => response,
-
-  (error) => {
-
-    if (
-      error.response?.status === 401
-    ) {
-      toast.error(
-        "Unauthorized"
-      );
-    }
-
-    if (
-      error.response?.status === 404
-    ) {
-      toast.error(
-        "Resource not found"
-      );
-    }
-
-    if (
-      error.response?.status === 500
-    ) {
-      toast.error(
-        "Server Error"
-      );
-    }
-
-    return Promise.reject(
-      error
-    );
-  }
-);
-
-// Get All Expenses
-export const getExpenses = () => {
-  return API.get("/expenses");
-};
-
-// Create Expense
-export const createExpense = (data) => {
-  return API.post("/expenses", data);
-};
-
-// Update Expense
-export const updateExpense = (id, data) => {
-  return API.put(`/expenses/${id}`, data);
-};
-
-// Delete Expense
-export const deleteExpense = (id) => {
-  return API.delete(`/expenses/${id}`);
-};
-
-// Monthly Summary
-export const getMonthlySummary = () => {
-  return API.get("/expenses/summary/monthly");
-};
-
-//Filter Expense
+export const getMonthlySummary = () =>
+  API.get("/expenses/summary/monthly");
 
 export const getFilteredExpenses = (
-  search,
-  category
+  search = "",
+  category = ""
 ) =>
   API.get(
-    `/expenses?search=${search}&category=${category}`
+    `/expenses?search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}`
   );
-
-export default API;

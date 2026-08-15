@@ -10,6 +10,7 @@ import {
     deleteExpense
 } from "../api/expenseApi";
 
+
 const ExpenseContext =
     createContext();
 
@@ -21,6 +22,7 @@ export const ExpenseProvider = ({
 
     const [loading, setLoading] =
         useState(true);
+
 
     const [editExpense, setEditExpense] =
         useState(null);
@@ -44,72 +46,73 @@ useEffect(() => {
 
         const [isModalOpen, setIsModalOpen] = useState(false);
 const toggleDarkMode = () => {
-  const newTheme = !darkMode;
+  setDarkMode((prev) => !prev);
+};
 
-  setDarkMode(newTheme);
+   const fetchExpenses = async () => {
+  try {
+    setLoading(true);
 
-  if (newTheme) {
-    document.documentElement.classList.add("dark");
-    localStorage.setItem("theme", "dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-    localStorage.setItem("theme", "light");
+    const res = await getExpenses();
+
+    setExpenses(res.data.data);
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
   }
 };
 
-    const fetchExpenses =
-        async () => {
-            try {
-                const res =
-                    await getExpenses();
-
-                setExpenses(
-                    res.data.data
-                );
-            } catch (error) {
-                console.log(error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         const deleteExpenseHandler =
-  async (id) => {
-    try {
-      await deleteExpense(id);
+async (id) => {
 
-      await fetchExpenses();
+    try {
+
+        await deleteExpense(id);
+
+        await fetchExpenses();
+
     } catch (error) {
-      console.log(error);
+
+        console.error(error);
+
     }
-  };
+
+};
 
     useEffect(() => {
+
+    const token =
+        localStorage.getItem("token");
+
+    if (token) {
+
         fetchExpenses();
-    }, []);
+
+    } else {
+
+        setLoading(false);
+
+    }
+
+}, []);
 
     return (
-        <ExpenseContext.Provider
-            value={{
-                expenses,
-                loading,
-                fetchExpenses,
-
-                editExpense,
-                setEditExpense,
-
-                isEditing,
-                setIsEditing,
-                deleteExpenseHandler,
-                darkMode,
-                toggleDarkMode,
-                isModalOpen,
-                setIsModalOpen,
-            }}
-        >
-            {children}
-        </ExpenseContext.Provider>
-    );
+  <ExpenseContext.Provider
+    value={{
+      expenses,
+      setEditExpense,
+      editExpense,
+      isEditing,
+      setIsEditing,
+      isModalOpen,
+      setIsModalOpen,
+      deleteExpenseHandler,
+    }}
+  >
+    {children}
+  </ExpenseContext.Provider>
+);
 };
 
 export const useExpense = () =>

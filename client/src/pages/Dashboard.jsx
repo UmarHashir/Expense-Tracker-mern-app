@@ -1,219 +1,303 @@
 import Sidebar from "../components/layout/Sidebar";
 import Navbar from "../components/layout/Navbar";
-import SummaryCard from "../components/SummaryCard";
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-import { useExpense } from "../context/ExpenseContext";
-import ExpenseFilters from "../components/ExpenseFilters";
-import ExpenseList from "../components/ExpenseList";
+
+import { useState } from "react";
+
+import { useFinance } from "../context/FinanceContext";
+import { useTheme } from "../context/ThemeContext";
+import {
+  useExpenseModal,
+} from "../context/ExpenseModalContext";
+
 import AddExpenseModal from "../components/AddExpenseModal";
-import MonthlySummary from "../components/MonthlySummary";
-import StatsCard from "../components/StatsCard";
+
+import DashboardHeader
+from "../components/dashboard/DashboardHeader";
+
+import DateRangeFilter
+from "../components/dashboard/DateRangeFilter";
+
+import SummaryCards
+from "../components/dashboard/SummaryCards";
+
+import SpendingInsight
+from "../components/SpendingInsight";
+
+import BudgetOverview
+from "../components/BudgetOverview";
+
+import ExpenseAnalytics
+from "../components/ExpenseAnalytics";
+
+import CashFlowChart
+from "../components/CashFlowChart";
+
+import {
+  getDashboardStats,
+} from "../utils/dashboardStats";
+
 
 const Dashboard = () => {
-    const [search, setSearch] = useState("");
-    const [category, setCategory] = useState("");
-    const [darkMode, setDarkMode] = useState(false);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [sidebarOpen, setSidebarOpen] = useState(false);
 
-    const { setIsEditing,setEditExpense,expenses } = useExpense();
+  
 
-    const totalExpensesCount = expenses.length;
+  // -----------------------------
+  // SIDEBAR
+  // -----------------------------
 
-    const totalAmount = expenses.reduce(
-        (acc, curr) => acc + Number(curr.amount),
-        0
-    );
-
-    const highestExpense = expenses.length
-        ? Math.max(...expenses.map((e) => Number(e.amount)))
-        : 0;
-
-    // most used category
-    const categoryCount = expenses.reduce((acc, curr) => {
-        acc[curr.category] = (acc[curr.category] || 0) + 1;
-        return acc;
-    }, {});
-
-    const mostUsedCategory = Object.keys(categoryCount).reduce(
-        (a, b) =>
-            categoryCount[a] > categoryCount[b] ? a : b,
-        "N/A"
-    );
-
-    const filteredExpenses = expenses.filter(
-        (expense) =>
-            expense.title
-                .toLowerCase()
-                .includes(search.toLowerCase()) &&
-            (category === "" || expense.category === category)
-    );
-
-    const totalExpense = expenses.reduce(
-        (acc, curr) => acc + curr.amount,
-        0
-    );
-
-    // DARK MODE TOGGLE
-    const toggleDarkMode = () => {
-        const newTheme = !darkMode;
-
-        setDarkMode(newTheme);
-
-        if (newTheme) {
-            document.documentElement.classList.add("dark");
-            localStorage.setItem("theme", "dark");
-        } else {
-            document.documentElement.classList.remove("dark");
-            localStorage.setItem("theme", "light");
-        }
-    };
-
-    // LOAD THEME
-    useEffect(() => {
-        const savedTheme = localStorage.getItem("theme");
-
-        if (savedTheme === "dark") {
-            setDarkMode(true);
-            document.documentElement.classList.add("dark");
-        }
-    }, []);
-
-    return (
-        <div
-  className="
-  flex
-  h-screen
-  overflow-hidden
-  bg-gray-100
-  dark:bg-gray-950
-  transition-colors
-  duration-300
-"
->
-
-            {/* Sidebar */}
-            <Sidebar
-                sidebarOpen={sidebarOpen}
-                setSidebarOpen={setSidebarOpen}
-            />
-
-            {/* MAIN */}
-            <div
-  className="
-  flex-1
-  md:ml-64
-  overflow-y-auto
-"
->
-
-                {/* Navbar */}
-                <Navbar
-                    setSidebarOpen={setSidebarOpen}
-                    darkMode={darkMode}
-                    toggleDarkMode={toggleDarkMode}
-                />
-
-                <div
-  className="
-  pt-24
-  px-6
-  pb-6
-  space-y-6
-"
->
-
-                    {/* SUMMARY CARDS */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="grid md:grid-cols-4 gap-5"
-                    >
-                        <SummaryCard
-                            title="Total Transactions"
-                            value={expenses.length}
-                        />
-
-                        <SummaryCard
-                            title="Total Spending"
-                            value={`Rs ${totalAmount}`}
-                        />
-
-                        <SummaryCard
-                            title="Highest Expense"
-                            value={`Rs ${highestExpense}`}
-                        />
-
-                        <SummaryCard
-                            title="Top Category"
-                            value={mostUsedCategory}
-                        />
-                    </motion.div>
+  const [
+    sidebarOpen,
+    setSidebarOpen,
+  ] = useState(false);
 
 
-                    {/* FILTER + BUTTON ROW */}
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  // -----------------------------
+  // DATE RANGE
+  // -----------------------------
 
-                        <ExpenseFilters
-                            search={search}
-                            setSearch={setSearch}
-                            category={category}
-                            setCategory={setCategory}
-                        />
+  const [
+    dateRange,
+    setDateRange,
+  ] = useState("thisMonth");
 
-                        <button
-                            onClick={() => setIsModalOpen(true)}
-                            className="
-                bg-black
-                dark:bg-white
-                dark:text-black
-                text-white
-                px-5
-                py-3
-                rounded-lg
-                hover:scale-105
-                transition
-                w-full
-                md:w-auto
-              "
-                        >
-                            + Add Expense
-                        </button>
+  const [
+  customStartDate,
+  setCustomStartDate,
+] = useState("");
 
-                    </div>
+const [
+  customEndDate,
+  setCustomEndDate,
+] = useState("");
 
-                    {/* CONTENT GRID */}
-                    <div className="grid lg:grid-cols-3 gap-6">
 
-                        {/* LIST */}
-                        <div className="lg:col-span-2">
-                            <ExpenseList
-  expenses={filteredExpenses}
-  setIsModalOpen={setIsModalOpen}
-/>
-                        </div>
+  // -----------------------------
+  // EXPENSE MODAL
+  // -----------------------------
 
-                        {/* SUMMARY */}
-                        <MonthlySummary expenses={expenses}/>
+  const {
+    isModalOpen,
+    closeModal,
+  } = useExpenseModal();
 
-                    </div>
 
-                </div>
+  // -----------------------------
+  // FINANCE DATA
+  // -----------------------------
 
-                {/* MODAL */}
-                <AddExpenseModal
-  isOpen={isModalOpen}
-  onClose={() => {
-    setIsModalOpen(false);
-    setIsEditing(false);
-    setEditExpense(null);
-  }}
+  const {
+    expenses,
+    income,
+  } = useFinance();
+
+
+  // -----------------------------
+  // THEME
+  // -----------------------------
+
+  const {
+    darkMode,
+    toggleDarkMode,
+  } = useTheme();
+
+
+  // -----------------------------
+  // DASHBOARD STATS
+  // -----------------------------
+
+  const {
+    totalIncome,
+    totalExpense,
+    balance,
+    savings,
+  } = getDashboardStats(
+    expenses,
+    income,
+    dateRange,
+    customStartDate,
+    customEndDate
+  );
+
+
+  return (
+
+    <div
+      className="
+        flex
+        h-screen
+        overflow-hidden
+
+        bg-gray-100
+        dark:bg-gray-950
+
+        transition-colors
+        duration-300
+      "
+    >
+
+      {/* ==========================
+          SIDEBAR
+      =========================== */}
+
+      <Sidebar
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+      />
+
+
+      {/* ==========================
+          MAIN CONTENT
+      =========================== */}
+
+      <div
+        className="
+          flex-1
+          md:ml-64
+          overflow-y-auto
+        "
+      >
+
+        {/* ==========================
+            NAVBAR
+        =========================== */}
+
+        <Navbar
+          setSidebarOpen={setSidebarOpen}
+          darkMode={darkMode}
+          toggleDarkMode={
+            toggleDarkMode
+          }
+        />
+
+
+        {/* ==========================
+            DASHBOARD CONTENT
+        =========================== */}
+
+        <main
+          className="
+            pt-24
+            px-4
+            sm:px-6
+            lg:px-8
+            pb-8
+
+            space-y-6
+          "
+        >
+
+          {/* ==========================
+              1. DASHBOARD HEADER
+          =========================== */}
+
+          <DashboardHeader />
+
+
+          {/* ==========================
+              2. DATE RANGE FILTER
+          =========================== */}
+
+         <DateRangeFilter
+  dateRange={dateRange}
+  setDateRange={setDateRange}
+
+  customStartDate={
+    customStartDate
+  }
+
+  setCustomStartDate={
+    setCustomStartDate
+  }
+
+  customEndDate={
+    customEndDate
+  }
+
+  setCustomEndDate={
+    setCustomEndDate
+  }
 />
 
-            </div>
-        </div>
-    );
+
+          {/* ==========================
+              3. SPENDING INSIGHT
+          =========================== */}
+
+          <SpendingInsight
+  dateRange={dateRange}
+  customStartDate={customStartDate}
+  customEndDate={customEndDate}
+/>
+
+
+          {/* ==========================
+              4. SUMMARY CARDS
+          =========================== */}
+
+          <SummaryCards
+  dateRange={dateRange}
+  customStartDate={customStartDate}
+  customEndDate={customEndDate}
+  totalIncome={totalIncome}
+  totalExpense={totalExpense}
+  balance={balance}
+  savings={savings}
+/>
+
+
+          {/* ==========================
+              5. BUDGET OVERVIEW
+          =========================== */}
+
+         <BudgetOverview
+  dateRange={dateRange}
+  customStartDate={customStartDate}
+  customEndDate={customEndDate}
+/>
+
+
+          {/* ==========================
+              6. EXPENSE ANALYTICS
+          =========================== */}
+
+          <ExpenseAnalytics
+  dateRange={dateRange}
+  customStartDate={customStartDate}
+  customEndDate={customEndDate}
+/>
+
+
+          {/* ==========================
+              7. CASH FLOW
+          =========================== */}
+
+          <CashFlowChart
+  dateRange={dateRange}
+  customStartDate={customStartDate}
+  customEndDate={customEndDate}
+  income={totalIncome}
+  expenses={totalExpense}
+/>
+
+        </main>
+
+
+        {/* ==========================
+            ADD EXPENSE MODAL
+        =========================== */}
+
+        <AddExpenseModal
+          isOpen={isModalOpen}
+          onClose={closeModal}
+        />
+
+      </div>
+
+    </div>
+
+  );
+
 };
+
 
 export default Dashboard;
