@@ -28,6 +28,13 @@ const protect = async (
       decoded.id
     ).select("-password");
 
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
     next();
   } catch (error) {
     return res.status(401).json({

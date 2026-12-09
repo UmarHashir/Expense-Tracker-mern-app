@@ -18,6 +18,13 @@ const userSchema = new mongoose.Schema({
         default:"",
     },
 
+    // True only for the shared public demo account
+    // (sample data, reset on every demo login).
+    isDemo:{
+        type:Boolean,
+        default:false,
+    },
+
     password:{
         type:String,
         required:true,

@@ -8,6 +8,7 @@ import {
 import {
   loginUser,
   registerUser,
+  demoLoginUser,
   getCurrentUser,
 } from "../api/authApi";
 
@@ -28,20 +29,16 @@ export const AuthProvider = ({
 
 
   // --------------------------------
-  // LOGIN
+  // STORE SESSION (shared by login/register/demo)
   // --------------------------------
 
-  const login = async (data) => {
-
-    const res =
-      await loginUser(data);
+  const storeSession = (res) => {
 
     const token =
       res.data.token;
 
-    const loggedInUser =
+    const sessionUser =
       res.data.user;
-
 
     localStorage.setItem(
       "token",
@@ -51,14 +48,41 @@ export const AuthProvider = ({
     localStorage.setItem(
       "user",
       JSON.stringify(
-        loggedInUser
+        sessionUser
       )
     );
 
-
     setUser(
-      loggedInUser
+      sessionUser
     );
+
+  };
+
+
+  // --------------------------------
+  // LOGIN
+  // --------------------------------
+
+  const login = async (data) => {
+
+    const res =
+      await loginUser(data);
+
+    storeSession(res);
+
+  };
+
+
+  // --------------------------------
+  // DEMO LOGIN (one-click, sample data)
+  // --------------------------------
+
+  const demoLogin = async () => {
+
+    const res =
+      await demoLoginUser();
+
+    storeSession(res);
 
   };
 
@@ -206,7 +230,8 @@ export const AuthProvider = ({
           await getCurrentUser();
 
         const currentUser =
-          res.data.user;
+          res.data.user ||
+          res.data.data;
 
 
         setUser(
@@ -289,6 +314,7 @@ export const AuthProvider = ({
         loading,
         login,
         register,
+        demoLogin,
         logout,
         updateUser,
       }}

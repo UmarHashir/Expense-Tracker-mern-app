@@ -12,10 +12,12 @@ import {
   deleteGoal,
   saveMoney,
 } from "../api/goalApi";
+import { useAuth } from "./AuthContext";
 
 const GoalContext = createContext();
 
 export const GoalProvider = ({ children }) => {
+  const { user } = useAuth();
   const [goals, setGoals] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,6 +26,12 @@ export const GoalProvider = ({ children }) => {
   // -------------------------
 
   const fetchGoals = async () => {
+    if (!localStorage.getItem("token")) {
+      setGoals([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -37,9 +45,16 @@ export const GoalProvider = ({ children }) => {
     }
   };
 
+  // Only fetch protected data once a user is signed in,
+  // so public pages (/login, /register) load cleanly.
   useEffect(() => {
-    fetchGoals();
-  }, []);
+    if (user) {
+      fetchGoals();
+    } else {
+      setGoals([]);
+      setLoading(false);
+    }
+  }, [user]);
 
   // -------------------------
   // ADD GOAL

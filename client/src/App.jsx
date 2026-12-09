@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Income from "./pages/Income";
 import Dashboard from "./pages/Dashboard";
 import Expenses from "./pages/Expenses";
@@ -84,6 +84,8 @@ function App() {
     </ProtectedRoute>
   }
 />
+
+      <Route path="*" element={<Navigate to="/" replace />} />
 
     </Routes>
   );
