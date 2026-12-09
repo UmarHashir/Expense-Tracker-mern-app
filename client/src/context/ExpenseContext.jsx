@@ -9,6 +9,7 @@ import {
     getExpenses,
     deleteExpense
 } from "../api/expenseApi";
+import { useAuth } from "./AuthContext";
 
 
 const ExpenseContext =
@@ -80,22 +81,24 @@ async (id) => {
 
 };
 
+    const { user } = useAuth();
+
+    // Refetch whenever auth state changes (login/logout),
+    // and never fetch protected data for logged-out visitors.
     useEffect(() => {
 
-    const token =
-        localStorage.getItem("token");
-
-    if (token) {
+    if (user) {
 
         fetchExpenses();
 
     } else {
 
+        setExpenses([]);
         setLoading(false);
 
     }
 
-}, []);
+}, [user]);
 
     return (
   <ExpenseContext.Provider
